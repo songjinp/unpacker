@@ -1,13 +1,13 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><title>Zip and RAR unpacker</title>
-<meta name="claude:search" content="A one-page tool that unpacks ZIP and RAR archives in the browser. Drop or choose an archive, see the files inside, then download them one at a time or all together as a ZIP. Handles password-protected archives and converts old Chinese text (GBK, Big5) to UTF-8. Blue page with an illustrated cardboard box; also an unzip tool, unrar tool or RAR to ZIP converter.">
+<html lang="zh-CN"><head><meta charset="utf-8"><title>ZIP 和 RAR 在线解压</title>
+<meta name="claude:search" content="A one-page tool that unpacks ZIP and RAR archives in the browser. Drop or choose an archive, see the files inside, then download them one at a time or all together as a ZIP. Handles password-protected archives and converts old Chinese text (GBK, Big5) to UTF-8. The interface is in Chinese, with an English option. Blue page with an illustrated cardboard box; also an unzip tool, unrar tool or RAR to ZIP converter.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="css/style.css">
 </head><body>
 <header><div class="in">
-<h1>Unpack a ZIP or RAR</h1>
-<p>Your archive is opened on this device and is never uploaded.</p>
+<button type="button" id="lang"><span data-i18n="other">English</span></button>
+<h1 data-i18n="heading">解压 ZIP 或 RAR</h1>
 <label id="drop" for="file"><input type="file" id="file">
 <svg viewBox="0 0 300 180" aria-hidden="true">
 <ellipse cx="150" cy="166" rx="104" ry="9" fill="#0a1f66" opacity=".45"/>
@@ -18,16 +18,16 @@
 <path d="M70 78 150 100 126 122 44 98z" fill="#ecb673"/><path d="M230 78 150 100 174 122 256 98z" fill="#cf9048"/>
 <path d="M84 122v11M91 124v11M98 126v11" stroke="#8a5a26" stroke-width="3"/>
 </svg>
-<b>Choose an archive</b><small>or drop a .zip or .rar here</small></label>
+<b data-i18n="choose">选择压缩包</b><small data-i18n="drop">或将 .zip、.rar 文件拖到这里</small></label>
 </div></header>
 <main class="in">
-<p id="msg" role="status">The files inside will be listed here.</p>
-<form id="pw" hidden><input type="password" id="pass" aria-label="Archive password" placeholder="Archive password" autocomplete="off"><button>Unlock</button></form>
+<p id="msg" role="status">压缩包里的文件会显示在这里。</p>
+<form id="pw" hidden><input type="password" id="pass" data-i18n-label="passwordField" aria-label="压缩包密码" placeholder="压缩包密码" autocomplete="off"><button data-i18n="unlock">解锁</button></form>
 <section id="out" hidden>
-<div id="top"><div><h2 id="name"></h2><p id="sum"></p></div><button id="all">Download all as ZIP</button></div>
-<input type="search" id="q" aria-label="Filter files" placeholder="Filter files" hidden>
-<label id="encoding" for="enc" hidden>Chinese text
-<select id="enc"><option value="auto">Detect and save as UTF-8</option><option value="gb18030">Read as Simplified (GBK)</option><option value="big5">Read as Traditional (Big5)</option><option value="keep">Keep the original encoding</option></select></label>
+<div id="top"><div><h2 id="name"></h2><p id="sum"></p></div><button id="all" data-i18n="all">全部打包下载（ZIP）</button></div>
+<input type="search" id="q" data-i18n-label="filter" aria-label="筛选文件" placeholder="筛选文件" hidden>
+<label id="encoding" for="enc" hidden><span data-i18n="encoding">中文编码</span>
+<select id="enc"><option value="auto" data-i18n="auto">自动识别并保存为 UTF-8</option><option value="gb18030" data-i18n="gbk">按简体中文（GBK）读取</option><option value="big5" data-i18n="big5">按繁体中文（Big5）读取</option><option value="keep" data-i18n="keep">保留原编码</option></select></label>
 <ul id="list"></ul><p id="note"></p>
 </section>
 </main>
@@ -35,5 +35,6 @@
 <script src="lib/unrar.js"></script>
 <script src="js/encoding.js"></script>
 <script src="js/archive.js"></script>
+<script src="js/i18n.js"></script>
 <script src="js/app.js"></script>
 </body></html>

@@ -1,7 +1,7 @@
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0e1220);--ink:light-dark(#12182b,#eef1fb);--dim:light-dark(#566079,#a3adc6);--line:light-dark(#dfe3ee,#29304a);--blue:light-dark(#1f4fe0,#17358f);--btn:light-dark(#1f4fe0,#8fabff);--on:light-dark(#fff,#0e1220);--bad:light-dark(#b3192e,#ff9aa6)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;overflow-x:clip}
 button,input{font:inherit;min-height:44px;border-radius:10px}
 button{border:0;padding:8px 18px;font-weight:500;background:var(--btn);color:var(--on);cursor:pointer}
 button:disabled{opacity:.55;cursor:default}
@@ -11,7 +11,6 @@ button:disabled{opacity:.55;cursor:default}
 
 header{background:var(--blue);color:#fff;padding-block:clamp(24px,5vw,48px);text-align:center}
 h1{font-size:clamp(32px,6vw,48px);line-height:1.05;font-weight:600;margin:0 0 8px;text-wrap:balance}
-header p{margin:0 auto;max-width:46ch}
 #drop{display:block;margin-top:20px;padding:12px 16px 24px;border:2px dashed #ffffff80;border-radius:20px;cursor:pointer;transition:background .15s}
 #drop:hover,#drop.over{background:#ffffff1f;border-color:#fff}
 #drop:focus-within{outline:3px solid #ffc94d;outline-offset:3px}
@@ -38,3 +37,4 @@ li button{flex:none;padding-inline:14px;background:none;color:var(--btn);border:
 select{font:inherit;font-size:16px;min-height:44px;max-width:100%;border:1px solid var(--dim);border-radius:10px;background:var(--bg);color:var(--ink);padding:8px 12px}
 summary{color:var(--btn);cursor:pointer;padding:10px 0;font-size:15px;width:fit-content}
 pre{margin:0 0 6px;font:inherit;font-size:15px;white-space:pre-wrap;max-height:240px;overflow:auto}
+#lang{display:block;margin:0 0 12px auto;background:none;color:#fff;border:1.5px solid #ffffff99;padding-inline:14px}

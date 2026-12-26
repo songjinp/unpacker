@@ -2,6 +2,7 @@
 
 A one-page website that unpacks ZIP and RAR archives. Everything happens in the browser: archives are never uploaded.
 
+- The interface is in Chinese by default, with a button to switch to English
 - Download files one at a time, or all together as a ZIP
 - Opens password-protected archives
 - Chinese text in GBK or Big5 is detected and saved as UTF-8, and garbled Chinese file names in ZIPs are repaired. You can pick the encoding yourself or keep the original.
@@ -20,11 +21,12 @@ To publish with GitHub Pages, set **Settings → Pages** to deploy from the `mai
 | --- | --- |
 | `index.html`, `css/style.css` | Page and styles |
 | `js/app.js` | File list, previews, saving |
+| `js/i18n.js` | Chinese and English interface text |
 | `js/archive.js` | Opens ZIP and RAR, creates ZIP |
 | `js/encoding.js` | Detects and decodes Chinese text |
 | `lib/` | zip.js and node-unrar-js, with their licences |
 | `tools/build-unrar.py` | Rebuilds `lib/unrar.js` |
-| `test/` | Encoding tests: `node --test` |
+| `test/` | Encoding and translation tests: `node --test` |
 
 ## Limits
 
