@@ -15,6 +15,8 @@ There is no build step. Open `index.html`, or serve the folder:
 
 To publish with GitHub Pages, set **Settings → Pages** to deploy from the `main` branch, `/ (root)`.
 
+When you change a CSS or JavaScript file, raise the `?v=` number in `index.html`, so browsers don’t keep using an old copy.
+
 ## Source
 
 | Path | What it does |
