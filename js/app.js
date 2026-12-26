@@ -7,19 +7,13 @@
   const TEXT = new Set('txt text md csv tsv srt ass ssa lrc vtt log nfo'.split(' '));
   const PREVIEW_CHARS = 600;
 
-  const MESSAGES = {
-    password: 'This archive is locked. Enter its password to open it.',
-    wrong: 'That password didn’t work. Try again.',
-    damaged: 'This archive is damaged or incomplete, so it couldn’t be unpacked.',
-    split: 'This is one part of a split archive. Those can’t be opened here; use an archive in a single file.',
-    big: 'The files inside add up to more than 500 MB, which is too much to unpack in a browser.',
-    kind: 'That isn’t a ZIP or RAR file. Choose a file ending in .zip or .rar.',
-  };
+  const { t } = I18n;
 
   let source = null;   // the chosen File
   let entries = [];    // what Archive.open returned
   let files = [];      // entries as shown and saved: { path, data, note, text }
   let job = 0;         // guards against a slow archive finishing after a newer one
+  let message = ['empty']; // what the status line says, kept so it can be re-translated
 
   // ---- Saving. Inside claude.ai, saves go through its download service; elsewhere a normal link works.
   const hosted = !!window.claude?.use;
@@ -44,13 +38,13 @@
   async function whileSaving(button, action) {
     const label = button.textContent;
     button.disabled = true;
-    button.textContent = 'Saving…';
-    say('');
+    button.textContent = t('saving');
+    say();
     try {
       await action();
     } catch (e) {
-      if (e.code === 'rate_limited') say('Another download is waiting for your answer. Finish it, then try again.', true);
-      else if (e.code !== 'declined') say('The download didn’t work in this view. Try opening the page in a browser.', true);
+      if (e.code === 'rate_limited') say('busy', true);
+      else if (e.code !== 'declined') say('failed', true);
     } finally {
       button.disabled = false;
       button.textContent = label;
@@ -69,10 +63,12 @@
   const extension = path => /\.([^./]+)$/.exec(path)?.[1].toLowerCase() || '';
   const size = n => n < 1024 ? n + ' B' : n < 1048576 ? (n / 1024).toFixed(1) + ' KB' : (n / 1048576).toFixed(1) + ' MB';
 
-  function say(text, bad) {
-    $('msg').textContent = text;
+  // Shows the status line. Pass no key to hide it.
+  function say(key, bad, value) {
+    message = [key, bad, value];
+    $('msg').textContent = key ? t(key, value) : '';
     $('msg').className = bad ? 'bad' : '';
-    $('msg').hidden = !text;
+    $('msg').hidden = !key;
   }
 
   // Drops absolute paths and "..", so nothing can be saved outside the folder it is unpacked into.
@@ -89,7 +85,7 @@
     const mine = ++job;
     entries = [];
     $('out').hidden = $('pw').hidden = true;
-    say('Unpacking ' + source.name + '…');
+    say('unpacking', false, source.name);
     try {
       const bytes = new Uint8Array(await source.arrayBuffer());
       await new Promise(r => setTimeout(r, 20)); // let the message paint first
@@ -102,7 +98,7 @@
     } catch (e) {
       if (mine !== job) return;
       if (!e.code) console.error(e);
-      say(MESSAGES[e.code] || MESSAGES.damaged, e.code !== 'password');
+      say(e.code || 'damaged', e.code !== 'password');
       if (e.code === 'password' || e.code === 'wrong') {
         $('pw').hidden = false;
         $('pass').value = '';
@@ -112,8 +108,8 @@
   }
 
   function show() {
-    if (!entries.length) return say('This archive is empty.');
-    say('');
+    if (!entries.length) return say('emptyArchive');
+    say();
     $('enc').value = 'auto';
     $('q').value = '';
     $('q').hidden = entries.length < 9;
@@ -121,8 +117,6 @@
     $('encoding').hidden = !entries.some(e => e.rawName?.some(b => b >= 0x80) || TEXT.has(extension(e.path)) && e.detected !== 'utf-8');
     $('out').hidden = false;
     $('name').textContent = source.name;
-    $('note').textContent = hosted && entries.some(e => !SERVICE_TYPES.has(extension(e.path)))
-      ? 'Some file types can’t be saved on their own here, so those download inside a small ZIP.' : '';
     prepare();
   }
 
@@ -143,32 +137,33 @@
       if (!TEXT.has(extension(path))) return file;
       // A manual choice overrides only text that isn't already Unicode.
       const encoding = /^utf/.test(entry.detected || '') ? entry.detected : forced || entry.detected;
-      if (!encoding) return Object.assign(file, { note: 'unknown text encoding, saved as is' });
+      if (!encoding) return Object.assign(file, { note: t('unknownEncoding') });
       const text = Encoding.decode(entry.data, encoding);
       file.text = text.slice(0, PREVIEW_CHARS);
       if (encoding === 'utf-8') return file;
       if (choice === 'keep') return Object.assign(file, { note: Encoding.label[encoding] });
       const lost = text.split('\ufffd').length - 1;
       file.data = new TextEncoder().encode(text);
-      file.note = `${Encoding.label[encoding]} converted to UTF-8` + (lost ? `, ${lost} unreadable ${lost === 1 ? 'character' : 'characters'}` : '');
+      file.note = t('converted', Encoding.label[encoding]) + (lost ? t('unreadable', lost) : '');
       return file;
     }).sort((a, b) => a.path.localeCompare(b.path, undefined, { numeric: true }));
 
-    $('sum').textContent = `${files.length} ${files.length === 1 ? 'file' : 'files'}, ${size(files.reduce((n, f) => n + f.data.length, 0))} unpacked`;
+    $('sum').textContent = t('summary', files.length, size(files.reduce((n, f) => n + f.data.length, 0)));
+    $('note').textContent = hosted && files.some(f => !SERVICE_TYPES.has(extension(f.path))) ? t('zipNote') : '';
     draw();
   }
 
   function row(file) {
     const li = el('li'), info = el('div'), slash = file.path.lastIndexOf('/');
     info.append(el('span', file.path.slice(slash + 1)));
-    info.append(el('small', [slash > 0 && file.path.slice(0, slash), size(file.data.length), file.note].filter(Boolean).join(', ')));
+    info.append(el('small', [slash > 0 && file.path.slice(0, slash), size(file.data.length), file.note].filter(Boolean).join(t('separator'))));
     if (file.text) {
       const details = el('details');
-      details.append(el('summary', 'Preview'), el('pre', file.text));
+      details.append(el('summary', t('preview')), el('pre', file.text));
       info.append(details);
     }
-    const button = el('button', 'Download');
-    button.setAttribute('aria-label', 'Download ' + file.path);
+    const button = el('button', t('download'));
+    button.setAttribute('aria-label', t('downloadFile', file.path));
     button.onclick = () => saveOne(file, button);
     li.append(info, button);
     return li;
@@ -177,7 +172,7 @@
   function draw() {
     const query = $('q').value.trim().toLowerCase();
     const matches = files.filter(f => f.path.toLowerCase().includes(query));
-    $('list').replaceChildren(...(matches.length ? matches.map(row) : [el('li', 'No files match.')]));
+    $('list').replaceChildren(...(matches.length ? matches.map(row) : [el('li', t('noMatch'))]));
   }
 
   // ---- Events
@@ -190,6 +185,11 @@
   $('pw').onsubmit = e => { e.preventDefault(); if ($('pass').value) run($('pass').value); };
   $('enc').onchange = prepare;
   $('q').oninput = draw;
+  $('lang').onclick = () => {
+    I18n.toggle();
+    say(...message);
+    if (!$('out').hidden) prepare();
+  };
   $('all').onclick = e => whileSaving(e.currentTarget, async () =>
     save(source.name.replace(/\.[^.]+$/, '') + '-unpacked.zip', await Archive.pack(files)));
 
@@ -199,4 +199,7 @@
   addEventListener('dragenter', () => { depth++; hover(true); });
   addEventListener('dragleave', () => { if (--depth <= 0) { depth = 0; hover(false); } });
   addEventListener('drop', e => { e.preventDefault(); depth = 0; hover(false); take(e.dataTransfer.files[0]); });
+
+  I18n.apply();
+  say(...message);
 })();
