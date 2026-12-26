@@ -37,4 +37,4 @@ li button{flex:none;padding-inline:14px;background:none;color:var(--btn);border:
 select{font:inherit;font-size:16px;min-height:44px;max-width:100%;border:1px solid var(--dim);border-radius:10px;background:var(--bg);color:var(--ink);padding:8px 12px}
 summary{color:var(--btn);cursor:pointer;padding:10px 0;font-size:15px;width:fit-content}
 pre{margin:0 0 6px;font:inherit;font-size:15px;white-space:pre-wrap;max-height:240px;overflow:auto}
-#lang{display:block;margin:0 0 12px auto;background:none;color:#fff;border:1.5px solid #ffffff99;padding-inline:14px}
+#lang{display:block;margin:0 auto 16px;background:none;color:#fff;border:1.5px solid #ffffff99;padding-inline:14px}
